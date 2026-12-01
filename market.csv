@@ -1,2 +1,2 @@
 run_ts,timeframe,regime,spy_above_ma,spy_distance_pct,breadth_pct,n_breadth,ma_window
-2026-11-28T21:37:48+00:00,weekly,neutral,False,-0.3901915868100505,61.79337231968811,513,40
+2026-12-01T10:22:38+00:00,daily,risk-on,True,0.22626443557067605,59.765625,512,200
