@@ -1,7 +1,12 @@
 {
   "daily": {
-    "run_ts": "2026-12-08T07:24:29+00:00",
-    "qualifying": {}
+    "run_ts": "2026-12-09T06:24:55+00:00",
+    "qualifying": {
+      "MA": {
+        "score": 71.45,
+        "direction": "distribution"
+      }
+    }
   },
   "weekly": {
     "run_ts": "2026-12-05T21:48:52+00:00",

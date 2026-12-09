@@ -166,5 +166,11 @@
     "verdict": "skeptical",
     "model": "claude-haiku-4-5-20251001",
     "date": "2026-11-06"
+  },
+  "daily:MA": {
+    "text": "**Verdict: mixed**\n\nThe flag correctly identifies distribution mechanics (high resistance rejection, volume drying up into resistance), but several structural and contextual red flags severely weaken conviction. The positive trend regime (+78) and momentum (+22) directly contradict the distribution narrative; the lack of prior episode history means no accumulation base to distribute from; and critically, there is no documented spring/upthrust pattern to establish the classic Wyckoff markdown setup.\n\n**Concerns:**\n\n- **Contradictory regime signals**: Price remains above MA, relative strength vs. SPY is positive, and momentum is positive. These are accumulation-favorable conditions; the flag must reconcile why distribution is likely despite these headwinds.\n- **No accumulation foundation**: First-time flag with zero prior episode history. Wyckoff distribution requires a prior accumulation phase to distribute *from*. Without documented prior markup or base, the \"distribution\" framing lacks structural context.\n- **Missing spring/upthrust trigger**: The flag cites \"upthrust: false break above resistance\" but marks spring/upthrust marker as *none*. Classic Wyckoff distribution hangs on a failed markup attempt (spring or upthrust) that breaks down. The 2026-12-07 high (682.16) touching range top is noted, but the rejection sequence is weak and unconfirmed by follow-through selling.\n- **Volume signature ambiguous**: While bar-by-bar volume into the high appears thin, the overall structure doesn't show heavy accumulation volume at the low or climactic selling volume at the top. Range-structure (-90) and volume (-100) are strongly negative for distribution, but the evidence is chart-dependent; raw bar data alone doesn't confirm classic Wyckoff selling climax or SC rejection.\n\n**Recommendation for human review**: Flag as a *watching* candidate, not actionable. Confirm on a longer timeframe whether a true accumulation base exists prior to this range. If this is a genuine continuation rally without a prior base, the distribution call collapses.",
+    "verdict": "mixed",
+    "model": "claude-haiku-4-5-20251001",
+    "date": "2026-12-09"
   }
 }
