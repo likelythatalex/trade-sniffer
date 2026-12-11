@@ -172,5 +172,17 @@
     "verdict": "mixed",
     "model": "claude-haiku-4-5-20251001",
     "date": "2026-12-09"
+  },
+  "daily:WST": {
+    "text": "**Verdict: mixed**\n\nWST shows genuine accumulation-phase hallmarks (spring recovery, volume corroboration, relative strength) but is undermined by sharply conflicting momentum and trend regime signals that substantially weaken conviction despite the high 79-point flag. The selling-climax + spring narrative is tactically sound, yet the persistent downtrend (-57) and deeply negative momentum (-77) suggest either early-stage accumulation (legitimate but higher risk) or incomplete washout.\n\n**Concerns:**\n\n- **Momentum conflict is severe**: \u221277 momentum score contradicts the +100 volume and spring scores. If sellers haven't capitulated, the spring may be a trap rather than a low-risk entry point; the downtrend persists.\n- **Confirmation score (35) is weak**: Despite the spring and climax setup, price has not yet demonstrated sustained buying power above the range. The 12/10 close at 365.01 sits only ~9 cents above the low; no follow-through bar shown yet.\n- **No prior episode history**: First flag on this timeframe means no replay pattern to validate; operator bias toward the climax/spring narrative may be inflating the sub-scores.\n\n**Recommendation for human review**: Request intraday or next-session action. A strong close above ~375 on elevated volume would significantly strengthen conviction; a retest of 355.95 would invalidate. Current setup is a *candidate* for staged entry, not a high-confidence accumulation confirmation.",
+    "verdict": "mixed",
+    "model": "claude-haiku-4-5-20251001",
+    "date": "2026-12-11"
+  },
+  "daily:AME": {
+    "text": "**Verdict: mixed**\n\nAME shows genuine accumulation structure\u2014a selling climax near support (224.22 low on 12/10), spring recovery inside the range, and volume corroboration\u2014but several red flags undermine conviction. The trend regime (-67) and momentum (-42) are significantly negative, indicating price is still in downtrend with weak bullish impulse. The confirmation score (24/100) is notably low, suggesting weak follow-through buying after the spring. Most concerning: there is **no spring/upthrust marker recorded despite the flag claiming \"spring: false break below support, recovered inside\"**\u2014the 224.22 wick does recover, but the recent bars show only modest consolidation (234\u2013237 range) with no meaningful volume surge or structural confirmation bar yet. First-time flag with no prior episode history means no pattern validation on this timeframe.\n\n**Concerns:**\n- **Confirmation lag:** Post-spring consolidation (12/10\u2013now) lacks climactic volume or a high-volume breakout bar; recovery looks tentative, not convinced.\n- **Trend conflict:** Price remains below its MA; negative momentum (-42) contradicts accumulation thesis\u2014needs clearer reversal signal before treating as genuine phase transition.\n- **Early stage:** No prior history on this timeframe; spring is recent (single bar)\u2014too early to rule out false signal or shake-out trap.\n\n**Recommendation for human review:** Hold for additional confirmation (volume surge on breakout above 242\u2013245) before escalating. Current setup is structural plausible but lacks the momentum/confirmation signatures to distinguish real accumulation from distribution trap.",
+    "verdict": "mixed",
+    "model": "claude-haiku-4-5-20251001",
+    "date": "2026-12-11"
   }
 }
