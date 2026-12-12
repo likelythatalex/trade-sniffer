@@ -1,16 +1,7 @@
 {
   "daily": {
-    "run_ts": "2026-12-11T11:22:46+00:00",
-    "qualifying": {
-      "AME": {
-        "score": 74.6,
-        "direction": "accumulation"
-      },
-      "WST": {
-        "score": 78.55,
-        "direction": "accumulation"
-      }
-    }
+    "run_ts": "2026-12-12T11:42:19+00:00",
+    "qualifying": {}
   },
   "weekly": {
     "run_ts": "2026-12-05T21:48:52+00:00",
