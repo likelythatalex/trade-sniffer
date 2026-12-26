@@ -1,7 +1,12 @@
 {
   "daily": {
-    "run_ts": "2026-12-25T02:09:21+00:00",
-    "qualifying": {}
+    "run_ts": "2026-12-26T02:01:03+00:00",
+    "qualifying": {
+      "COR": {
+        "score": 74.27,
+        "direction": "distribution"
+      }
+    }
   },
   "weekly": {
     "run_ts": "2026-12-19T18:10:40+00:00",

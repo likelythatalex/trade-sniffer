@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wyckoff Scan — daily — 2026-12-26</title>
+  <style>
+    :root { color-scheme: dark;
+            --bg: #0e1117;
+            --fg: #e6e6e6;
+            --line: #8884; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 1.5rem;
+           background: var(--bg); color: var(--fg); }
+    header h1 { margin: 0 0 .25rem; }
+    .summary { opacity: .7; font-size: .9rem; }
+    .layout { display: flex; gap: 1.25rem; align-items: flex-start; margin-top: 1rem; }
+    .list { flex: 0 0 19rem; max-height: 80vh; overflow-y: auto; }
+    .toolbar { display: flex; gap: .4rem; position: sticky; top: 0; background: var(--bg);
+               padding: .1rem 0 .4rem; z-index: 1; }
+    .toolbar input, .toolbar select { font: inherit; font-size: .85rem; color: var(--fg);
+      background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: .25rem .4rem; }
+    .toolbar input { flex: 1 1 auto; min-width: 0; }
+    .toolbar input:focus, .toolbar select:focus { outline: none; border-color: #5aa9ff; }
+    .nomatch { padding: .5rem .6rem; }
+    .panel { flex: 1 1 auto; min-width: 0; }
+    h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; opacity: .7;
+         border-bottom: 1px solid var(--line); padding-bottom: .3rem; margin: 1rem 0 .5rem; }
+    .row { display: flex; align-items: baseline; gap: .5rem; padding: .5rem .6rem;
+           border: 1px solid var(--line); border-radius: 6px; margin: .35rem 0; cursor: pointer; }
+    .row:hover { border-color: #888; }
+    .row.active { border-color: #5aa9ff; background: #5aa9ff1a; }
+    .row .tkr { font-weight: 700; }
+    .row .scr { margin-left: auto; font-weight: 700; }
+    .dir { text-transform: uppercase; font-size: .62rem; padding: .1rem .35rem; border-radius: 4px; }
+    .dir.accumulation { background: #1b5e2099; }
+    .dir.distribution { background: #7f1d1d99; }
+    /* Re-flag badge: this ticker has prior (since-invalidated) episodes on this timeframe. */
+    .reflag { font-size: .58rem; padding: .08rem .3rem; border-radius: 4px; background: #8a6d1d66; }
+    .history { font-size: .82rem; opacity: .85; margin: .4rem 0; padding: .35rem .6rem;
+               border-left: 3px solid #8a6d1d99; background: #8a6d1d14; border-radius: 4px; }
+    .panel-head { display: flex; flex-wrap: wrap; gap: .75rem; align-items: baseline; }
+    .panel-head .tkr { font-size: 1.4rem; font-weight: 700; }
+    .panel-head .scr { font-size: 1.2rem; font-weight: 700; margin-left: auto; }
+    .subscores { font-size: .8rem; opacity: .85; margin: .4rem 0; }
+    .subscores span { margin-right: .8rem; }
+    .reasons { margin: .4rem 0; padding-left: 1.1rem; font-size: .9rem; }
+    .tvlink { font-size: .8rem; }
+    .plan { margin: .6rem 0; border: 1px solid var(--line); border-radius: 6px; padding: .6rem .75rem; background: #5aa9ff14; }
+    .plan-head { font-weight: 700; font-size: .85rem; display: flex; gap: .5rem; align-items: baseline; }
+    .plan-head .rr { margin-left: auto; font-size: .8rem; opacity: .85; }
+    .plan-levels { display: flex; flex-wrap: wrap; gap: .8rem; margin: .4rem 0; font-size: .9rem; }
+    .plan-manage { margin: .3rem 0; padding-left: 1.1rem; font-size: .82rem; opacity: .85; }
+    .plan-note { font-size: .7rem; opacity: .5; }
+    .review { margin: .6rem 0; border: 1px solid var(--line); border-radius: 6px; padding: .6rem .75rem; background: #8881; }
+    .review-text { white-space: pre-wrap; font-size: .9rem; margin-top: .35rem; }
+    .review-meta { font-size: .7rem; opacity: .5; margin-top: .3rem; }
+    .verdict { text-transform: uppercase; font-size: .65rem; padding: .12rem .4rem; border-radius: 4px; background: #8884; }
+    .verdict.aligned { background: #1b5e2099; }
+    .verdict.mixed { background: #8a6d1d99; }
+    .verdict.skeptical { background: #7f1d1d99; }
+    /* The annotated chart is the main event — give it the dominant area (scales with viewport). */
+    #chart { height: 72vh; min-height: 420px; margin-top: .35rem; border: 1px solid var(--line); border-radius: 6px; }
+    #chart:fullscreen { height: 100vh; min-height: 0; border: 0; border-radius: 0; background: var(--bg); }
+    .chart-tools { display: flex; justify-content: flex-end; margin-top: .5rem; }
+    .chart-tools button { font: inherit; font-size: .8rem; cursor: pointer; padding: .2rem .6rem;
+      color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 6px; }
+    .chart-tools button:hover { border-color: #888; }
+    footer { margin-top: 1.5rem; font-size: .85rem; opacity: .7; }
+    .empty { opacity: .6; padding: 2rem 0; }
+    .chart-legend { font-size: .8rem; opacity: .75; line-height: 1.5; margin: .5rem 0 0; }
+    .chart-legend em { font-style: normal; font-weight: 600; }
+    .market { font-size: .9rem; margin: .2rem 0; padding: .25rem .5rem; border-radius: 4px; display: inline-block; }
+    .market.regime-risk-on { background: rgba(38,166,154,.15); }
+    .market.regime-risk-off { background: rgba(239,83,80,.15); }
+    .market.regime-neutral, .market.regime-unknown { background: rgba(128,128,128,.15); }
+    .market-note { opacity: .6; font-size: .8rem; }
+    /* Recently-invalidated setups: collapsed by default (a review aid, not current candidates). */
+    .failed-setups { margin-top: 1.25rem; }
+    .failed-setups summary { cursor: pointer; font-size: .8rem; text-transform: uppercase;
+      letter-spacing: .05em; opacity: .7; }
+    .failed-note { font-size: .72rem; opacity: .55; margin: .4rem 0 .2rem; }
+    .failed-row { display: flex; align-items: baseline; gap: .5rem; padding: .3rem .6rem; opacity: .7; }
+    .failed-row .failed-scr { margin-left: auto; font-variant-numeric: tabular-nums; }
+    /* Mobile: stack the layout and HIDE the chart (keep list/scores/reasons/plan/review).
+       Charting on a phone is covered by the "open in TradingView" link. */
+    @media (max-width: 760px) {
+      body { padding: 1rem; }
+      .layout { flex-direction: column; }
+      .list { flex-basis: auto; width: 100%; max-height: 45vh; }
+      #chart, .chart-tools, .chart-legend { display: none; }
+    }
+  </style>
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Wyckoff Scan — Daily</h1>
+    
+    <p class="market regime-risk-on">
+      Market: <strong>risk-on</strong> · breadth 59% · SPY +1.0% vs 200-bar MA
+      <span class="market-note">(context only — not yet applied to scores)</span>
+    </p>
+    
+    <p class="summary">
+      Generated 2026-12-26
+      · scanned 521
+      · flagged 1
+      · skipped 4
+      · errored 0
+    </p>
+    
+    <details class="summary">
+      <summary>4 skipped — why</summary>
+      <ul><li>AVB — only 1/36 expected sessions present (3% &lt; 95.0%)</li><li>SATS — avg dollar-volume $15,487,825 &lt; $20,000,000 floor</li><li>WBD — avg dollar-volume $1,238 &lt; $20,000,000 floor</li><li>SMR — price $3.03 &lt; $5.00 floor</li></ul>
+    </details>
+    
+  </header>
+
+  
+
+  <div class="layout">
+    <aside class="list">
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="filter ticker…" autocomplete="off" aria-label="filter by ticker" />
+        <select id="sort" aria-label="sort candidates">
+          <option value="score-desc">score ↓</option>
+          <option value="score-asc">score ↑</option>
+          <option value="ticker">ticker A–Z</option>
+        </select>
+      </div>
+      <h2>Accumulation — long (<span class="count" id="count-acc">0</span>)</h2>
+      <div class="rows" id="rows-acc"></div>
+      <p class="empty">None flagged.</p>
+      <p class="empty nomatch" id="nomatch-acc" hidden>No matches.</p>
+      <h2>Distribution — short (<span class="count" id="count-dist">1</span>)</h2>
+      <div class="rows" id="rows-dist">
+  <div class="row" data-ticker="COR" data-score="74.27">
+    <span class="tkr">COR</span>
+    <span class="dir distribution">dist</span>
+    
+    <span class="scr">74</span>
+  </div>
+  </div>
+      
+      <p class="empty nomatch" id="nomatch-dist" hidden>No matches.</p>
+
+      
+    </aside>
+
+    <main class="panel">
+      <div class="panel-head">
+        <span class="tkr" id="p-ticker">—</span>
+        <span class="dir" id="p-dir"></span>
+        <span class="scr" id="p-score"></span>
+      </div>
+      <div class="subscores" id="p-subscores"></div>
+      <div class="history" id="p-history" hidden></div>
+      <ul class="reasons" id="p-reasons"></ul>
+      <div class="plan" id="p-plan" hidden></div>
+      <div class="review" id="p-review" hidden></div>
+      <a class="tvlink" id="p-tvlink" target="_blank" rel="noopener"></a>
+      <div class="chart-tools"><button id="fs-btn" type="button" title="Toggle full screen">⤢ Fullscreen</button></div>
+      <div id="chart"></div>
+      <p class="chart-legend">
+        <strong>Reading the chart (Wyckoff):</strong>
+        dashed band = trading range (<em>Creek</em> = resistance, <em>ICE</em> = support).
+        <em>SC/BC</em> = Selling/Buying Climax that stopped the prior trend.
+        <em>Spring</em> ▲ / <em>UTAD</em> ▼ = the Phase-C shakeout (false break + recovery) —
+        the highest-conviction event. Solid lines = a <em>suggested</em> entry/stop/target,
+        for human review only — never traded. We flag structural fingerprints, not phase labels.
+      </p>
+      <p id="p-empty" class="empty" hidden>No candidates flagged this run.</p>
+    </main>
+  </div>
+
+  <footer>
+    <p>Charts powered by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a>
+       Lightweight Charts™.</p>
+    <p>Educational project — <strong>not financial advice</strong>. Flags candidates for human
+       review; never places trades. Signals can be wrong. Do your own research.</p>
+  </footer>
+
+  <script>
+    const DATA = {"COR": {"chart": {"candles": [{"close": 337.59, "high": 339.44, "low": 336.54, "open": 337.64, "time": "2025-12-29"}, {"close": 337.38, "high": 339.03, "low": 336.6, "open": 336.84, "time": "2025-12-30"}, {"close": 335.11, "high": 337.99, "low": 335.04, "open": 336.63, "time": "2025-12-31"}, {"close": 336.22, "high": 337.84, "low": 332.67, "open": 334.55, "time": "2026-01-02"}, {"close": 338.26, "high": 339.05, "low": 326.53, "open": 334.68, "time": "2026-01-05"}, {"close": 343.47, "high": 346.82, "low": 337.36, "open": 337.36, "time": "2026-01-06"}, {"close": 337.75, "high": 345.46, "low": 336.52, "open": 343.15, "time": "2026-01-07"}, {"close": 333.12, "high": 344.58, "low": 331.57, "open": 338.31, "time": "2026-01-08"}, {"close": 333.07, "high": 336.82, "low": 331.18, "open": 331.7, "time": "2026-01-09"}, {"close": 339.49, "high": 339.63, "low": 331.34, "open": 334.56, "time": "2026-01-12"}, {"close": 343.18, "high": 346.29, "low": 340.1, "open": 341.85, "time": "2026-01-13"}, {"close": 347.2, "high": 347.25, "low": 342.42, "open": 342.7, "time": "2026-01-14"}, {"close": 352.58, "high": 352.97, "low": 346.38, "open": 346.82, "time": "2026-01-15"}, {"close": 352.08, "high": 354.08, "low": 349.67, "open": 352.4, "time": "2026-01-16"}, {"close": 347.93, "high": 356.15, "low": 347.21, "open": 351.96, "time": "2026-01-20"}, {"close": 349.0, "high": 352.19, "low": 340.04, "open": 347.14, "time": "2026-01-21"}, {"close": 349.72, "high": 353.73, "low": 348.28, "open": 353.36, "time": "2026-01-22"}, {"close": 350.72, "high": 350.8, "low": 344.92, "open": 348.69, "time": "2026-01-23"}, {"close": 352.73, "high": 354.31, "low": 350.84, "open": 352.23, "time": "2026-01-26"}, {"close": 353.36, "high": 353.9, "low": 348.88, "open": 350.41, "time": "2026-01-27"}, {"close": 347.8, "high": 353.01, "low": 343.81, "open": 351.56, "time": "2026-01-28"}, {"close": 349.35, "high": 359.6, "low": 348.23, "open": 352.01, "time": "2026-01-29"}, {"close": 356.41, "high": 356.67, "low": 346.76, "open": 348.79, "time": "2026-01-30"}, {"close": 360.72, "high": 361.43, "low": 354.08, "open": 357.76, "time": "2026-02-02"}, {"close": 358.93, "high": 363.29, "low": 358.93, "open": 359.89, "time": "2026-02-03"}, {"close": 327.39, "high": 354.18, "low": 325.45, "open": 342.31, "time": "2026-02-04"}, {"close": 349.41, "high": 359.52, "low": 330.39, "open": 333.46, "time": "2026-02-05"}, {"close": 356.44, "high": 357.8, "low": 348.71, "open": 351.82, "time": "2026-02-06"}, {"close": 360.43, "high": 364.41, "low": 356.11, "open": 356.46, "time": "2026-02-09"}, {"close": 357.19, "high": 361.26, "low": 355.43, "open": 359.64, "time": "2026-02-10"}, {"close": 362.84, "high": 363.59, "low": 355.49, "open": 357.65, "time": "2026-02-11"}, {"close": 348.32, "high": 371.96, "low": 344.32, "open": 362.77, "time": "2026-02-12"}, {"close": 358.63, "high": 362.44, "low": 348.86, "open": 350.51, "time": "2026-02-13"}, {"close": 357.77, "high": 362.01, "low": 354.05, "open": 359.13, "time": "2026-02-17"}, {"close": 358.03, "high": 360.38, "low": 355.97, "open": 357.26, "time": "2026-02-18"}, {"close": 356.92, "high": 360.52, "low": 356.54, "open": 358.69, "time": "2026-02-19"}, {"close": 358.87, "high": 358.98, "low": 354.06, "open": 356.75, "time": "2026-02-20"}, {"close": 363.79, "high": 365.44, "low": 357.24, "open": 358.22, "time": "2026-02-23"}, {"close": 362.15, "high": 365.38, "low": 358.76, "open": 365.38, "time": "2026-02-24"}, {"close": 360.81, "high": 364.19, "low": 359.79, "open": 362.77, "time": "2026-02-25"}, {"close": 364.41, "high": 366.11, "low": 361.56, "open": 362.57, "time": "2026-02-26"}, {"close": 369.87, "high": 371.76, "low": 364.63, "open": 365.39, "time": "2026-02-27"}, {"close": 370.37, "high": 374.62, "low": 365.69, "open": 369.05, "time": "2026-03-02"}, {"close": 369.17, "high": 371.49, "low": 360.42, "open": 366.63, "time": "2026-03-03"}, {"close": 365.94, "high": 370.6, "low": 364.91, "open": 369.73, "time": "2026-03-04"}, {"close": 357.08, "high": 362.5, "low": 349.1, "open": 362.32, "time": "2026-03-05"}, {"close": 356.27, "high": 357.34, "low": 351.5, "open": 355.97, "time": "2026-03-06"}, {"close": 359.59, "high": 359.85, "low": 352.73, "open": 355.91, "time": "2026-03-09"}, {"close": 350.04, "high": 360.06, "low": 349.28, "open": 358.28, "time": "2026-03-10"}, {"close": 348.16, "high": 352.39, "low": 344.8, "open": 352.39, "time": "2026-03-11"}, {"close": 350.5, "high": 355.92, "low": 348.77, "open": 351.4, "time": "2026-03-12"}, {"close": 347.81, "high": 353.9, "low": 346.79, "open": 353.27, "time": "2026-03-13"}, {"close": 343.77, "high": 352.35, "low": 343.58, "open": 351.06, "time": "2026-03-16"}, {"close": 332.66, "high": 340.06, "low": 327.02, "open": 337.92, "time": "2026-03-17"}, {"close": 323.19, "high": 332.54, "low": 316.18, "open": 330.42, "time": "2026-03-18"}, {"close": 329.71, "high": 332.05, "low": 323.91, "open": 325.23, "time": "2026-03-19"}, {"close": 324.91, "high": 330.9, "low": 324.8, "open": 328.63, "time": "2026-03-20"}, {"close": 318.65, "high": 329.25, "low": 318.24, "open": 327.76, "time": "2026-03-23"}, {"close": 325.27, "high": 327.01, "low": 315.25, "open": 317.88, "time": "2026-03-24"}, {"close": 323.09, "high": 326.28, "low": 320.81, "open": 323.81, "time": "2026-03-25"}, {"close": 316.09, "high": 324.3, "low": 314.76, "open": 322.65, "time": "2026-03-26"}, {"close": 310.54, "high": 315.88, "low": 308.33, "open": 315.88, "time": "2026-03-27"}, {"close": 308.04, "high": 313.98, "low": 306.97, "open": 312.08, "time": "2026-03-30"}, {"close": 312.22, "high": 312.74, "low": 306.6, "open": 311.89, "time": "2026-03-31"}, {"close": 315.72, "high": 317.92, "low": 311.31, "open": 311.78, "time": "2026-04-01"}, {"close": 322.82, "high": 322.9, "low": 312.44, "open": 315.38, "time": "2026-04-02"}, {"close": 319.0, "high": 321.77, "low": 314.3, "open": 319.49, "time": "2026-04-06"}, {"close": 318.93, "high": 320.97, "low": 316.3, "open": 319.89, "time": "2026-04-07"}, {"close": 322.94, "high": 323.15, "low": 313.08, "open": 321.47, "time": "2026-04-08"}, {"close": 320.49, "high": 323.92, "low": 317.77, "open": 322.23, "time": "2026-04-09"}, {"close": 318.86, "high": 320.81, "low": 312.59, "open": 319.2, "time": "2026-04-10"}, {"close": 317.17, "high": 320.97, "low": 312.59, "open": 319.09, "time": "2026-04-13"}, {"close": 317.95, "high": 319.57, "low": 314.4, "open": 316.39, "time": "2026-04-14"}, {"close": 315.64, "high": 318.65, "low": 313.26, "open": 316.51, "time": "2026-04-15"}, {"close": 320.4, "high": 321.68, "low": 315.65, "open": 315.9, "time": "2026-04-16"}, {"close": 325.56, "high": 325.71, "low": 316.12, "open": 319.75, "time": "2026-04-17"}, {"close": 321.04, "high": 325.99, "low": 318.06, "open": 325.2, "time": "2026-04-20"}, {"close": 310.48, "high": 320.03, "low": 309.97, "open": 320.03, "time": "2026-04-21"}, {"close": 306.42, "high": 310.92, "low": 302.48, "open": 309.11, "time": "2026-04-22"}, {"close": 309.49, "high": 309.57, "low": 302.82, "open": 308.94, "time": "2026-04-23"}, {"close": 306.31, "high": 308.18, "low": 301.94, "open": 307.74, "time": "2026-04-24"}, {"close": 308.26, "high": 311.65, "low": 304.75, "open": 305.26, "time": "2026-04-27"}, {"close": 310.08, "high": 311.77, "low": 306.86, "open": 308.6, "time": "2026-04-28"}, {"close": 309.53, "high": 310.84, "low": 305.78, "open": 307.8, "time": "2026-04-29"}, {"close": 306.13, "high": 306.76, "low": 297.51, "open": 306.07, "time": "2026-04-30"}, {"close": 302.14, "high": 308.47, "low": 301.93, "open": 308.47, "time": "2026-05-01"}, {"close": 301.8, "high": 304.67, "low": 300.13, "open": 300.49, "time": "2026-05-04"}, {"close": 304.03, "high": 304.36, "low": 299.17, "open": 302.83, "time": "2026-05-05"}, {"close": 251.2, "high": 266.38, "low": 243.32, "open": 266.38, "time": "2026-05-06"}, {"close": 254.1, "high": 257.92, "low": 249.66, "open": 252.21, "time": "2026-05-07"}, {"close": 259.48, "high": 264.75, "low": 252.45, "open": 252.55, "time": "2026-05-08"}, {"close": 258.11, "high": 263.1, "low": 256.57, "open": 261.75, "time": "2026-05-11"}, {"close": 259.34, "high": 263.3, "low": 257.49, "open": 259.06, "time": "2026-05-12"}, {"close": 254.12, "high": 261.07, "low": 253.91, "open": 258.33, "time": "2026-05-13"}, {"close": 259.51, "high": 260.08, "low": 250.64, "open": 253.18, "time": "2026-05-14"}, {"close": 256.73, "high": 263.54, "low": 255.6, "open": 261.01, "time": "2026-05-15"}, {"close": 260.87, "high": 261.99, "low": 254.1, "open": 256.02, "time": "2026-05-18"}, {"close": 265.15, "high": 267.84, "low": 260.33, "open": 262.5, "time": "2026-05-19"}, {"close": 263.74, "high": 266.51, "low": 261.5, "open": 264.28, "time": "2026-05-20"}, {"close": 264.43, "high": 266.37, "low": 260.9, "open": 262.08, "time": "2026-05-21"}, {"close": 273.86, "high": 276.33, "low": 269.85, "open": 272.27, "time": "2026-05-22"}, {"close": 269.75, "high": 273.87, "low": 269.2, "open": 272.05, "time": "2026-05-26"}, {"close": 265.99, "high": 269.68, "low": 265.38, "open": 267.54, "time": "2026-05-27"}, {"close": 266.69, "high": 268.44, "low": 263.6, "open": 267.07, "time": "2026-05-28"}, {"close": 268.33, "high": 271.23, "low": 265.23, "open": 269.39, "time": "2026-05-29"}, {"close": 263.68, "high": 268.33, "low": 261.67, "open": 267.13, "time": "2026-06-01"}, {"close": 263.83, "high": 267.18, "low": 262.82, "open": 262.86, "time": "2026-06-02"}, {"close": 262.63, "high": 265.28, "low": 260.29, "open": 265.02, "time": "2026-06-03"}, {"close": 269.29, "high": 269.81, "low": 265.7, "open": 267.77, "time": "2026-06-04"}, {"close": 273.99, "high": 276.93, "low": 271.12, "open": 271.57, "time": "2026-06-05"}, {"close": 273.03, "high": 275.59, "low": 270.13, "open": 271.98, "time": "2026-06-08"}, {"close": 278.5, "high": 278.84, "low": 269.61, "open": 271.16, "time": "2026-06-09"}, {"close": 280.17, "high": 281.89, "low": 278.0, "open": 279.53, "time": "2026-06-10"}, {"close": 280.4, "high": 283.84, "low": 280.28, "open": 281.34, "time": "2026-06-11"}, {"close": 280.59, "high": 282.76, "low": 278.55, "open": 281.55, "time": "2026-06-12"}, {"close": 280.35, "high": 281.04, "low": 273.66, "open": 278.73, "time": "2026-06-15"}, {"close": 280.38, "high": 281.43, "low": 275.74, "open": 281.43, "time": "2026-06-16"}, {"close": 276.03, "high": 280.25, "low": 274.34, "open": 276.94, "time": "2026-06-17"}, {"close": 270.79, "high": 277.77, "low": 269.0, "open": 275.9, "time": "2026-06-18"}, {"close": 270.24, "high": 273.07, "low": 268.27, "open": 271.62, "time": "2026-06-22"}, {"close": 280.03, "high": 282.68, "low": 273.33, "open": 274.65, "time": "2026-06-23"}, {"close": 283.38, "high": 287.43, "low": 280.04, "open": 282.2, "time": "2026-06-24"}, {"close": 285.85, "high": 290.73, "low": 283.14, "open": 284.76, "time": "2026-06-25"}, {"close": 285.04, "high": 292.66, "low": 283.56, "open": 287.98, "time": "2026-06-26"}, {"close": 280.57, "high": 288.18, "low": 280.51, "open": 287.21, "time": "2026-06-29"}, {"close": 281.9, "high": 284.16, "low": 277.45, "open": 280.68, "time": "2026-06-30"}, {"close": 287.32, "high": 287.5, "low": 279.89, "open": 283.21, "time": "2026-07-01"}, {"close": 295.38, "high": 295.7, "low": 287.7, "open": 288.14, "time": "2026-07-02"}, {"close": 297.41, "high": 298.78, "low": 291.38, "open": 293.94, "time": "2026-07-06"}, {"close": 303.32, "high": 307.29, "low": 298.85, "open": 300.08, "time": "2026-07-07"}, {"close": 308.39, "high": 309.26, "low": 300.51, "open": 301.25, "time": "2026-07-08"}, {"close": 301.3, "high": 306.34, "low": 298.67, "open": 305.24, "time": "2026-07-09"}, {"close": 302.28, "high": 303.63, "low": 299.61, "open": 300.37, "time": "2026-07-10"}, {"close": 304.96, "high": 307.66, "low": 302.14, "open": 303.83, "time": "2026-07-13"}, {"close": 301.13, "high": 303.1, "low": 298.69, "open": 302.64, "time": "2026-07-14"}, {"close": 295.44, "high": 303.71, "low": 295.17, "open": 299.12, "time": "2026-07-15"}, {"close": 306.81, "high": 308.09, "low": 297.59, "open": 298.89, "time": "2026-07-16"}, {"close": 306.72, "high": 312.7, "low": 305.24, "open": 308.15, "time": "2026-07-17"}, {"close": 302.83, "high": 306.11, "low": 302.33, "open": 304.11, "time": "2026-07-20"}, {"close": 301.91, "high": 303.65, "low": 298.29, "open": 299.37, "time": "2026-07-21"}, {"close": 299.43, "high": 307.63, "low": 297.65, "open": 305.34, "time": "2026-07-22"}, {"close": 303.89, "high": 304.85, "low": 297.29, "open": 301.57, "time": "2026-07-23"}, {"close": 308.71, "high": 309.11, "low": 303.09, "open": 305.73, "time": "2026-07-24"}, {"close": 309.96, "high": 312.7, "low": 306.95, "open": 307.67, "time": "2026-07-27"}, {"close": 318.36, "high": 319.36, "low": 313.1, "open": 313.46, "time": "2026-07-28"}, {"close": 317.39, "high": 321.73, "low": 315.9, "open": 321.59, "time": "2026-07-29"}, {"close": 311.04, "high": 314.27, "low": 309.35, "open": 309.36, "time": "2026-07-30"}, {"close": 310.15, "high": 313.35, "low": 306.82, "open": 313.35, "time": "2026-07-31"}, {"close": 307.19, "high": 312.67, "low": 306.58, "open": 312.58, "time": "2026-08-03"}, {"close": 305.11, "high": 307.15, "low": 300.08, "open": 304.78, "time": "2026-08-04"}, {"close": 316.01, "high": 325.74, "low": 309.81, "open": 314.79, "time": "2026-08-05"}, {"close": 323.77, "high": 325.54, "low": 311.09, "open": 320.65, "time": "2026-08-06"}, {"close": 319.24, "high": 327.73, "low": 318.24, "open": 322.76, "time": "2026-08-07"}, {"close": 323.76, "high": 324.45, "low": 318.7, "open": 319.84, "time": "2026-08-10"}, {"close": 332.59, "high": 332.67, "low": 323.06, "open": 324.36, "time": "2026-08-11"}, {"close": 312.97, "high": 322.35, "low": 311.48, "open": 318.37, "time": "2026-08-12"}, {"close": 308.83, "high": 314.1, "low": 308.53, "open": 310.91, "time": "2026-08-13"}, {"close": 313.23, "high": 313.72, "low": 301.44, "open": 304.2, "time": "2026-08-14"}, {"close": 311.93, "high": 317.63, "low": 310.84, "open": 311.41, "time": "2026-08-17"}, {"close": 315.53, "high": 319.4, "low": 313.33, "open": 315.39, "time": "2026-08-18"}, {"close": 316.5, "high": 321.89, "low": 311.43, "open": 313.44, "time": "2026-08-19"}, {"close": 314.1, "high": 317.63, "low": 312.02, "open": 314.18, "time": "2026-08-20"}, {"close": 317.44, "high": 319.61, "low": 312.54, "open": 314.15, "time": "2026-08-21"}, {"close": 323.16, "high": 323.97, "low": 317.05, "open": 317.16, "time": "2026-08-24"}, {"close": 327.44, "high": 327.89, "low": 320.82, "open": 322.07, "time": "2026-08-25"}, {"close": 327.17, "high": 330.37, "low": 325.68, "open": 327.77, "time": "2026-08-26"}, {"close": 320.62, "high": 324.07, "low": 319.86, "open": 323.74, "time": "2026-08-27"}, {"close": 321.42, "high": 323.13, "low": 319.78, "open": 321.69, "time": "2026-08-28"}, {"close": 322.99, "high": 325.95, "low": 318.44, "open": 320.5, "time": "2026-08-31"}, {"close": 330.34, "high": 331.02, "low": 325.3, "open": 325.35, "time": "2026-09-01"}, {"close": 335.72, "high": 337.27, "low": 330.0, "open": 330.0, "time": "2026-09-02"}, {"close": 336.58, "high": 338.07, "low": 334.24, "open": 337.26, "time": "2026-09-03"}, {"close": 330.32, "high": 335.38, "low": 329.58, "open": 332.85, "time": "2026-09-04"}, {"close": 324.08, "high": 329.38, "low": 322.44, "open": 326.93, "time": "2026-09-08"}, {"close": 322.71, "high": 326.37, "low": 321.31, "open": 321.63, "time": "2026-09-09"}, {"close": 320.34, "high": 327.28, "low": 320.3, "open": 325.72, "time": "2026-09-10"}, {"close": 320.96, "high": 324.52, "low": 317.36, "open": 323.38, "time": "2026-09-11"}, {"close": 325.61, "high": 327.17, "low": 321.85, "open": 325.02, "time": "2026-09-14"}, {"close": 322.68, "high": 325.26, "low": 317.48, "open": 324.37, "time": "2026-09-15"}, {"close": 317.9, "high": 323.37, "low": 317.37, "open": 321.22, "time": "2026-09-16"}, {"close": 308.83, "high": 319.17, "low": 308.66, "open": 317.76, "time": "2026-09-17"}, {"close": 308.2, "high": 311.22, "low": 303.87, "open": 306.84, "time": "2026-09-18"}, {"close": 315.89, "high": 316.38, "low": 307.93, "open": 309.15, "time": "2026-09-21"}, {"close": 313.84, "high": 319.4, "low": 313.3, "open": 317.02, "time": "2026-09-22"}, {"close": 311.69, "high": 319.64, "low": 310.12, "open": 314.91, "time": "2026-09-23"}, {"close": 309.28, "high": 316.01, "low": 308.6, "open": 312.73, "time": "2026-09-24"}, {"close": 306.34, "high": 310.3, "low": 303.74, "open": 308.37, "time": "2026-09-25"}, {"close": 303.24, "high": 307.36, "low": 302.27, "open": 305.62, "time": "2026-09-28"}, {"close": 307.02, "high": 307.04, "low": 297.65, "open": 299.43, "time": "2026-09-29"}, {"close": 299.68, "high": 305.82, "low": 294.45, "open": 305.82, "time": "2026-09-30"}, {"close": 309.19, "high": 312.43, "low": 300.2, "open": 302.61, "time": "2026-10-01"}, {"close": 308.47, "high": 309.84, "low": 301.57, "open": 307.71, "time": "2026-10-02"}, {"close": 314.34, "high": 315.46, "low": 307.29, "open": 308.85, "time": "2026-10-05"}, {"close": 315.77, "high": 315.84, "low": 311.24, "open": 314.04, "time": "2026-10-06"}, {"close": 316.65, "high": 321.8, "low": 314.55, "open": 316.7, "time": "2026-10-07"}, {"close": 320.74, "high": 321.97, "low": 314.31, "open": 315.99, "time": "2026-10-08"}, {"close": 323.24, "high": 325.2, "low": 318.19, "open": 318.9, "time": "2026-10-09"}, {"close": 324.45, "high": 327.34, "low": 323.03, "open": 324.76, "time": "2026-10-12"}, {"close": 329.49, "high": 330.97, "low": 326.49, "open": 327.45, "time": "2026-10-13"}, {"close": 335.53, "high": 335.69, "low": 330.2, "open": 331.45, "time": "2026-10-14"}, {"close": 340.77, "high": 344.81, "low": 338.62, "open": 342.05, "time": "2026-10-15"}, {"close": 340.28, "high": 342.66, "low": 338.37, "open": 342.66, "time": "2026-10-16"}, {"close": 339.36, "high": 341.53, "low": 335.83, "open": 337.49, "time": "2026-10-19"}, {"close": 342.62, "high": 344.35, "low": 338.89, "open": 342.85, "time": "2026-10-20"}, {"close": 339.79, "high": 343.79, "low": 337.7, "open": 342.4, "time": "2026-10-21"}, {"close": 337.84, "high": 343.78, "low": 336.47, "open": 343.78, "time": "2026-10-22"}, {"close": 330.37, "high": 337.43, "low": 329.69, "open": 336.51, "time": "2026-10-23"}, {"close": 329.38, "high": 334.82, "low": 328.55, "open": 330.97, "time": "2026-10-26"}, {"close": 324.76, "high": 329.53, "low": 324.39, "open": 327.15, "time": "2026-10-27"}, {"close": 323.74, "high": 326.81, "low": 319.46, "open": 321.21, "time": "2026-10-28"}, {"close": 329.91, "high": 330.44, "low": 325.72, "open": 328.22, "time": "2026-10-29"}, {"close": 330.22, "high": 339.55, "low": 329.58, "open": 336.15, "time": "2026-10-30"}, {"close": 337.2, "high": 337.55, "low": 328.53, "open": 332.63, "time": "2026-11-02"}, {"close": 339.86, "high": 341.44, "low": 333.68, "open": 335.27, "time": "2026-11-03"}, {"close": 353.33, "high": 354.97, "low": 336.08, "open": 341.55, "time": "2026-11-04"}, {"close": 339.04, "high": 363.26, "low": 336.87, "open": 359.19, "time": "2026-11-05"}, {"close": 332.93, "high": 337.9, "low": 332.04, "open": 332.98, "time": "2026-11-06"}, {"close": 345.11, "high": 346.75, "low": 335.91, "open": 337.94, "time": "2026-11-09"}, {"close": 348.05, "high": 349.51, "low": 341.95, "open": 346.34, "time": "2026-11-10"}, {"close": 349.22, "high": 349.51, "low": 343.85, "open": 345.02, "time": "2026-11-11"}, {"close": 348.72, "high": 354.17, "low": 348.02, "open": 352.28, "time": "2026-11-12"}, {"close": 359.03, "high": 359.39, "low": 350.11, "open": 351.12, "time": "2026-11-13"}, {"close": 356.94, "high": 363.5, "low": 355.9, "open": 362.59, "time": "2026-11-16"}, {"close": 350.56, "high": 357.28, "low": 349.69, "open": 353.05, "time": "2026-11-17"}, {"close": 348.31, "high": 349.84, "low": 344.49, "open": 347.16, "time": "2026-11-18"}, {"close": 341.25, "high": 347.73, "low": 337.11, "open": 345.03, "time": "2026-11-19"}, {"close": 339.09, "high": 348.57, "low": 337.86, "open": 344.31, "time": "2026-11-20"}, {"close": 338.04, "high": 342.5, "low": 337.6, "open": 337.74, "time": "2026-11-23"}, {"close": 349.68, "high": 351.14, "low": 335.9, "open": 337.65, "time": "2026-11-24"}, {"close": 354.05, "high": 356.92, "low": 348.79, "open": 350.07, "time": "2026-11-25"}, {"close": 354.34, "high": 356.9, "low": 353.16, "open": 353.3, "time": "2026-11-27"}, {"close": 348.85, "high": 353.93, "low": 346.72, "open": 353.08, "time": "2026-11-30"}, {"close": 344.33, "high": 350.49, "low": 342.46, "open": 349.26, "time": "2026-12-01"}, {"close": 348.89, "high": 354.38, "low": 344.05, "open": 345.43, "time": "2026-12-02"}, {"close": 352.2, "high": 353.1, "low": 344.17, "open": 345.27, "time": "2026-12-03"}, {"close": 358.81, "high": 359.33, "low": 354.24, "open": 357.13, "time": "2026-12-04"}, {"close": 357.88, "high": 363.37, "low": 356.22, "open": 361.85, "time": "2026-12-07"}, {"close": 363.36, "high": 364.77, "low": 355.09, "open": 355.33, "time": "2026-12-08"}, {"close": 359.64, "high": 365.51, "low": 356.0, "open": 361.98, "time": "2026-12-09"}, {"close": 358.71, "high": 359.14, "low": 354.0, "open": 355.71, "time": "2026-12-10"}, {"close": 361.72, "high": 364.97, "low": 357.31, "open": 359.54, "time": "2026-12-11"}, {"close": 357.74, "high": 365.05, "low": 357.66, "open": 364.8, "time": "2026-12-14"}, {"close": 353.08, "high": 358.61, "low": 349.27, "open": 357.16, "time": "2026-12-15"}, {"close": 349.42, "high": 352.22, "low": 345.07, "open": 347.41, "time": "2026-12-16"}, {"close": 349.36, "high": 349.59, "low": 344.62, "open": 345.37, "time": "2026-12-17"}, {"close": 351.93, "high": 360.52, "low": 351.77, "open": 353.3, "time": "2026-12-18"}, {"close": 350.14, "high": 356.14, "low": 350.04, "open": 351.94, "time": "2026-12-21"}, {"close": 359.46, "high": 360.93, "low": 351.76, "open": 354.0, "time": "2026-12-22"}, {"close": 360.89, "high": 364.99, "low": 360.26, "open": 361.49, "time": "2026-12-23"}, {"close": 363.28, "high": 364.55, "low": 361.28, "open": 361.8, "time": "2026-12-24"}], "markers": [{"time": "2026-12-09", "type": "upthrust"}], "range_high": 365.51, "range_low": 300.2, "volume": [{"time": "2025-12-29", "up": false, "value": 731600.0}, {"time": "2025-12-30", "up": true, "value": 551400.0}, {"time": "2025-12-31", "up": false, "value": 781500.0}, {"time": "2026-01-02", "up": true, "value": 841000.0}, {"time": "2026-01-05", "up": true, "value": 1613400.0}, {"time": "2026-01-06", "up": true, "value": 1413400.0}, {"time": "2026-01-07", "up": false, "value": 988700.0}, {"time": "2026-01-08", "up": false, "value": 1133600.0}, {"time": "2026-01-09", "up": true, "value": 917000.0}, {"time": "2026-01-12", "up": true, "value": 1013100.0}, {"time": "2026-01-13", "up": true, "value": 1163100.0}, {"time": "2026-01-14", "up": true, "value": 760000.0}, {"time": "2026-01-15", "up": true, "value": 1084700.0}, {"time": "2026-01-16", "up": false, "value": 1399100.0}, {"time": "2026-01-20", "up": false, "value": 1007400.0}, {"time": "2026-01-21", "up": true, "value": 1305800.0}, {"time": "2026-01-22", "up": false, "value": 1162600.0}, {"time": "2026-01-23", "up": true, "value": 1137600.0}, {"time": "2026-01-26", "up": true, "value": 904800.0}, {"time": "2026-01-27", "up": true, "value": 1135200.0}, {"time": "2026-01-28", "up": false, "value": 852300.0}, {"time": "2026-01-29", "up": false, "value": 1717600.0}, {"time": "2026-01-30", "up": true, "value": 1387500.0}, {"time": "2026-02-02", "up": true, "value": 1015300.0}, {"time": "2026-02-03", "up": false, "value": 1391200.0}, {"time": "2026-02-04", "up": false, "value": 3229400.0}, {"time": "2026-02-05", "up": true, "value": 2878700.0}, {"time": "2026-02-06", "up": true, "value": 1198300.0}, {"time": "2026-02-09", "up": true, "value": 1155100.0}, {"time": "2026-02-10", "up": false, "value": 1525300.0}, {"time": "2026-02-11", "up": true, "value": 1270600.0}, {"time": "2026-02-12", "up": false, "value": 2065500.0}, {"time": "2026-02-13", "up": true, "value": 975000.0}, {"time": "2026-02-17", "up": false, "value": 853800.0}, {"time": "2026-02-18", "up": true, "value": 1032700.0}, {"time": "2026-02-19", "up": false, "value": 710800.0}, {"time": "2026-02-20", "up": true, "value": 1051300.0}, {"time": "2026-02-23", "up": true, "value": 919500.0}, {"time": "2026-02-24", "up": false, "value": 935100.0}, {"time": "2026-02-25", "up": false, "value": 707800.0}, {"time": "2026-02-26", "up": true, "value": 1024500.0}, {"time": "2026-02-27", "up": true, "value": 1406800.0}, {"time": "2026-03-02", "up": true, "value": 983700.0}, {"time": "2026-03-03", "up": true, "value": 1190700.0}, {"time": "2026-03-04", "up": false, "value": 786200.0}, {"time": "2026-03-05", "up": false, "value": 1695700.0}, {"time": "2026-03-06", "up": true, "value": 1135800.0}, {"time": "2026-03-09", "up": true, "value": 782900.0}, {"time": "2026-03-10", "up": false, "value": 972300.0}, {"time": "2026-03-11", "up": false, "value": 835200.0}, {"time": "2026-03-12", "up": false, "value": 1023600.0}, {"time": "2026-03-13", "up": false, "value": 1026700.0}, {"time": "2026-03-16", "up": false, "value": 1278400.0}, {"time": "2026-03-17", "up": false, "value": 1611600.0}, {"time": "2026-03-18", "up": false, "value": 2033300.0}, {"time": "2026-03-19", "up": true, "value": 3123700.0}, {"time": "2026-03-20", "up": false, "value": 3003800.0}, {"time": "2026-03-23", "up": false, "value": 1382700.0}, {"time": "2026-03-24", "up": true, "value": 2107100.0}, {"time": "2026-03-25", "up": false, "value": 1214100.0}, {"time": "2026-03-26", "up": false, "value": 2515000.0}, {"time": "2026-03-27", "up": false, "value": 1592300.0}, {"time": "2026-03-30", "up": false, "value": 1163700.0}, {"time": "2026-03-31", "up": true, "value": 1770900.0}, {"time": "2026-04-01", "up": true, "value": 1532500.0}, {"time": "2026-04-02", "up": true, "value": 1266200.0}, {"time": "2026-04-06", "up": false, "value": 1015800.0}, {"time": "2026-04-07", "up": false, "value": 1253400.0}, {"time": "2026-04-08", "up": true, "value": 929700.0}, {"time": "2026-04-09", "up": false, "value": 1197000.0}, {"time": "2026-04-10", "up": false, "value": 1028800.0}, {"time": "2026-04-13", "up": false, "value": 1230000.0}, {"time": "2026-04-14", "up": true, "value": 1082100.0}, {"time": "2026-04-15", "up": false, "value": 1237700.0}, {"time": "2026-04-16", "up": true, "value": 1233600.0}, {"time": "2026-04-17", "up": true, "value": 1670800.0}, {"time": "2026-04-20", "up": false, "value": 1133100.0}, {"time": "2026-04-21", "up": false, "value": 1966500.0}, {"time": "2026-04-22", "up": false, "value": 2215600.0}, {"time": "2026-04-23", "up": true, "value": 1262900.0}, {"time": "2026-04-24", "up": false, "value": 1610000.0}, {"time": "2026-04-27", "up": true, "value": 1167400.0}, {"time": "2026-04-28", "up": true, "value": 1187600.0}, {"time": "2026-04-29", "up": true, "value": 1045300.0}, {"time": "2026-04-30", "up": true, "value": 2056200.0}, {"time": "2026-05-01", "up": false, "value": 1359200.0}, {"time": "2026-05-04", "up": true, "value": 1293400.0}, {"time": "2026-05-05", "up": true, "value": 1622400.0}, {"time": "2026-05-06", "up": false, "value": 7858100.0}, {"time": "2026-05-07", "up": true, "value": 3700900.0}, {"time": "2026-05-08", "up": true, "value": 2678900.0}, {"time": "2026-05-11", "up": false, "value": 2775400.0}, {"time": "2026-05-12", "up": true, "value": 1795400.0}, {"time": "2026-05-13", "up": false, "value": 2716000.0}, {"time": "2026-05-14", "up": true, "value": 3385300.0}, {"time": "2026-05-15", "up": false, "value": 2707800.0}, {"time": "2026-05-18", "up": true, "value": 1975500.0}, {"time": "2026-05-19", "up": true, "value": 1813000.0}, {"time": "2026-05-20", "up": false, "value": 1943200.0}, {"time": "2026-05-21", "up": true, "value": 1300700.0}, {"time": "2026-05-22", "up": true, "value": 2144700.0}, {"time": "2026-05-26", "up": false, "value": 1343200.0}, {"time": "2026-05-27", "up": false, "value": 1459100.0}, {"time": "2026-05-28", "up": false, "value": 1486500.0}, {"time": "2026-05-29", "up": false, "value": 3105100.0}, {"time": "2026-06-01", "up": false, "value": 1625800.0}, {"time": "2026-06-02", "up": true, "value": 1477100.0}, {"time": "2026-06-03", "up": false, "value": 1592400.0}, {"time": "2026-06-04", "up": true, "value": 1498000.0}, {"time": "2026-06-05", "up": true, "value": 1319200.0}, {"time": "2026-06-08", "up": true, "value": 893900.0}, {"time": "2026-06-09", "up": true, "value": 1282200.0}, {"time": "2026-06-10", "up": true, "value": 977800.0}, {"time": "2026-06-11", "up": false, "value": 938300.0}, {"time": "2026-06-12", "up": false, "value": 1061900.0}, {"time": "2026-06-15", "up": true, "value": 1818000.0}, {"time": "2026-06-16", "up": false, "value": 1013500.0}, {"time": "2026-06-17", "up": false, "value": 1466300.0}, {"time": "2026-06-18", "up": false, "value": 3408900.0}, {"time": "2026-06-22", "up": false, "value": 1657700.0}, {"time": "2026-06-23", "up": true, "value": 1725900.0}, {"time": "2026-06-24", "up": true, "value": 1716200.0}, {"time": "2026-06-25", "up": true, "value": 1486200.0}, {"time": "2026-06-26", "up": false, "value": 2925900.0}, {"time": "2026-06-29", "up": false, "value": 1009700.0}, {"time": "2026-06-30", "up": true, "value": 1967600.0}, {"time": "2026-07-01", "up": true, "value": 1291500.0}, {"time": "2026-07-02", "up": true, "value": 1466600.0}, {"time": "2026-07-06", "up": true, "value": 1985700.0}, {"time": "2026-07-07", "up": true, "value": 1888500.0}, {"time": "2026-07-08", "up": true, "value": 2259700.0}, {"time": "2026-07-09", "up": false, "value": 1578900.0}, {"time": "2026-07-10", "up": true, "value": 761500.0}, {"time": "2026-07-13", "up": true, "value": 1353800.0}, {"time": "2026-07-14", "up": false, "value": 1141700.0}, {"time": "2026-07-15", "up": false, "value": 1280100.0}, {"time": "2026-07-16", "up": true, "value": 1601900.0}, {"time": "2026-07-17", "up": false, "value": 2495900.0}, {"time": "2026-07-20", "up": false, "value": 1230800.0}, {"time": "2026-07-21", "up": true, "value": 1324700.0}, {"time": "2026-07-22", "up": false, "value": 998300.0}, {"time": "2026-07-23", "up": true, "value": 1166300.0}, {"time": "2026-07-24", "up": true, "value": 852400.0}, {"time": "2026-07-27", "up": true, "value": 1004600.0}, {"time": "2026-07-28", "up": true, "value": 1237800.0}, {"time": "2026-07-29", "up": false, "value": 987400.0}, {"time": "2026-07-30", "up": true, "value": 932700.0}, {"time": "2026-07-31", "up": false, "value": 1048000.0}, {"time": "2026-08-03", "up": false, "value": 1602900.0}, {"time": "2026-08-04", "up": true, "value": 2454300.0}, {"time": "2026-08-05", "up": true, "value": 2291400.0}, {"time": "2026-08-06", "up": true, "value": 2934700.0}, {"time": "2026-08-07", "up": false, "value": 1560500.0}, {"time": "2026-08-10", "up": true, "value": 1546400.0}, {"time": "2026-08-11", "up": true, "value": 1368400.0}, {"time": "2026-08-12", "up": false, "value": 2611000.0}, {"time": "2026-08-13", "up": false, "value": 1542800.0}, {"time": "2026-08-14", "up": true, "value": 1524200.0}, {"time": "2026-08-17", "up": true, "value": 992000.0}, {"time": "2026-08-18", "up": true, "value": 1032100.0}, {"time": "2026-08-19", "up": true, "value": 1175800.0}, {"time": "2026-08-20", "up": false, "value": 1175800.0}, {"time": "2026-08-21", "up": true, "value": 905400.0}, {"time": "2026-08-24", "up": true, "value": 760300.0}, {"time": "2026-08-25", "up": true, "value": 1114900.0}, {"time": "2026-08-26", "up": false, "value": 841600.0}, {"time": "2026-08-27", "up": false, "value": 1074500.0}, {"time": "2026-08-28", "up": false, "value": 628800.0}, {"time": "2026-08-31", "up": true, "value": 1387900.0}, {"time": "2026-09-01", "up": true, "value": 1518500.0}, {"time": "2026-09-02", "up": true, "value": 1398300.0}, {"time": "2026-09-03", "up": false, "value": 1085300.0}, {"time": "2026-09-04", "up": false, "value": 1027600.0}, {"time": "2026-09-08", "up": false, "value": 2200500.0}, {"time": "2026-09-09", "up": true, "value": 1215500.0}, {"time": "2026-09-10", "up": false, "value": 1346300.0}, {"time": "2026-09-11", "up": false, "value": 844100.0}, {"time": "2026-09-14", "up": true, "value": 1059500.0}, {"time": "2026-09-15", "up": false, "value": 913400.0}, {"time": "2026-09-16", "up": false, "value": 931100.0}, {"time": "2026-09-17", "up": false, "value": 1098500.0}, {"time": "2026-09-18", "up": true, "value": 3343200.0}, {"time": "2026-09-21", "up": true, "value": 1049900.0}, {"time": "2026-09-22", "up": false, "value": 775700.0}, {"time": "2026-09-23", "up": false, "value": 1103000.0}, {"time": "2026-09-24", "up": false, "value": 1081400.0}, {"time": "2026-09-25", "up": false, "value": 1084100.0}, {"time": "2026-09-28", "up": false, "value": 1521400.0}, {"time": "2026-09-29", "up": true, "value": 1268400.0}, {"time": "2026-09-30", "up": false, "value": 1811100.0}, {"time": "2026-10-01", "up": true, "value": 1889600.0}, {"time": "2026-10-02", "up": true, "value": 1164300.0}, {"time": "2026-10-05", "up": true, "value": 1148100.0}, {"time": "2026-10-06", "up": true, "value": 817900.0}, {"time": "2026-10-07", "up": false, "value": 1060700.0}, {"time": "2026-10-08", "up": true, "value": 897600.0}, {"time": "2026-10-09", "up": true, "value": 781900.0}, {"time": "2026-10-12", "up": false, "value": 959200.0}, {"time": "2026-10-13", "up": true, "value": 1113800.0}, {"time": "2026-10-14", "up": true, "value": 1187000.0}, {"time": "2026-10-15", "up": false, "value": 1589600.0}, {"time": "2026-10-16", "up": false, "value": 1978900.0}, {"time": "2026-10-19", "up": true, "value": 1031400.0}, {"time": "2026-10-20", "up": false, "value": 916800.0}, {"time": "2026-10-21", "up": false, "value": 1514600.0}, {"time": "2026-10-22", "up": false, "value": 1183200.0}, {"time": "2026-10-23", "up": false, "value": 1168300.0}, {"time": "2026-10-26", "up": false, "value": 993500.0}, {"time": "2026-10-27", "up": false, "value": 1123100.0}, {"time": "2026-10-28", "up": true, "value": 1076700.0}, {"time": "2026-10-29", "up": true, "value": 1025200.0}, {"time": "2026-10-30", "up": false, "value": 1347600.0}, {"time": "2026-11-02", "up": true, "value": 1505700.0}, {"time": "2026-11-03", "up": true, "value": 1647600.0}, {"time": "2026-11-04", "up": true, "value": 2887500.0}, {"time": "2026-11-05", "up": false, "value": 2487400.0}, {"time": "2026-11-06", "up": false, "value": 1682000.0}, {"time": "2026-11-09", "up": true, "value": 1942700.0}, {"time": "2026-11-10", "up": true, "value": 1078500.0}, {"time": "2026-11-11", "up": true, "value": 845600.0}, {"time": "2026-11-12", "up": false, "value": 997700.0}, {"time": "2026-11-13", "up": true, "value": 1393200.0}, {"time": "2026-11-16", "up": false, "value": 1214700.0}, {"time": "2026-11-17", "up": false, "value": 1349400.0}, {"time": "2026-11-18", "up": true, "value": 1367700.0}, {"time": "2026-11-19", "up": false, "value": 1504300.0}, {"time": "2026-11-20", "up": false, "value": 1231500.0}, {"time": "2026-11-23", "up": true, "value": 1269900.0}, {"time": "2026-11-24", "up": true, "value": 1607800.0}, {"time": "2026-11-25", "up": true, "value": 1521500.0}, {"time": "2026-11-27", "up": true, "value": 431300.0}, {"time": "2026-11-30", "up": false, "value": 1541800.0}, {"time": "2026-12-01", "up": false, "value": 968400.0}, {"time": "2026-12-02", "up": true, "value": 2039900.0}, {"time": "2026-12-03", "up": true, "value": 934700.0}, {"time": "2026-12-04", "up": true, "value": 917300.0}, {"time": "2026-12-07", "up": false, "value": 1541100.0}, {"time": "2026-12-08", "up": true, "value": 1197000.0}, {"time": "2026-12-09", "up": false, "value": 1208500.0}, {"time": "2026-12-10", "up": true, "value": 1018900.0}, {"time": "2026-12-11", "up": true, "value": 1997300.0}, {"time": "2026-12-14", "up": false, "value": 1342300.0}, {"time": "2026-12-15", "up": false, "value": 1657400.0}, {"time": "2026-12-16", "up": true, "value": 1903700.0}, {"time": "2026-12-17", "up": true, "value": 2112100.0}, {"time": "2026-12-18", "up": false, "value": 2519800.0}, {"time": "2026-12-21", "up": false, "value": 1792600.0}, {"time": "2026-12-22", "up": true, "value": 1565100.0}, {"time": "2026-12-23", "up": false, "value": 1339100.0}, {"time": "2026-12-24", "up": true, "value": 272600.0}]}, "direction": "distribution", "exchange": "NYSE", "plan": {"entry": 300.2, "management": ["Move stop to breakeven once price reaches +1R.", "Scale out 50% at the measured-move target (234.89).", "Trail the remainder by 2\u00d7ATR."], "position_value": 12500, "reward_risk": 2.72, "risk_amount": 1000.0, "risk_per_share": 24.02, "size_shares": 42, "stop": 324.22, "target": 234.89}, "reasons": ["no demand (narrow up-bar, low volume at resistance)", "upthrust: false break above resistance, rejected", "on a rejection wick", "prior uptrend (distribution context)", "outperforming SPY (relative strength)", "volatility contraction near resistance (coil)", "uptrend (price above its moving average)", "positive momentum"], "review": {"date": "2026-12-26", "model": "claude-haiku-4-5-20251001", "text": "Verdict: **skeptical**\n\nThe flag rests heavily on a narrow upthrust rejection (false break above 365.51 on 12/14, followed by sharp reversal), but the subsequent price action undermines conviction in distribution. After the rejection wick, price has retraced only modestly (~1.6% from high) and recently rallied back to 363.28\u2014near the highs\u2014without genuine selling commitment. The wide spread of conflicting sub-scores (range_structure and volume_behavior strongly negative for distribution; trend_regime and momentum positive) signals internal contradiction. Most critically: **no prior episode history means no pattern memory**, and volume behavior flagged as \"low volume at resistance\" is a weak distributional signature when unaccompanied by climactic selling or persistent weakness.\n\n**Concerns:**\n- **Weak follow-through on rejection:** A true upthrust (Wyckoff) should trigger determined selling into the resistance zone; instead, price stalled briefly then re-approached highs. This looks more like normal consolidation noise than institutional distribution.\n- **Positive trend regime / momentum scores conflict sharply with distribution thesis** \u2014 the +47 trend_regime and +17 momentum suggest lingering upside structure, not breakdown. Scoring inconsistency raises flag accuracy questions.\n- **Volume signature unspecified:** \"Low volume\" is noted but no comparison to recent average or climactic bar provided; without quantitative contrast, it\u0027s a weak distribution marker in isolation. Upthrust + low volume alone is not Wyckoff distribution without prior supply evidence.\n\n**Recommendation for reviewer:** Hold pending either (1) a fresh rejection with **climactic volume spike** into the 365+ zone, or (2) a weekly-chart confirmation of supply. Current setup is premature.", "verdict": "skeptical"}, "score": 74.270021253073, "sub_scores": {"momentum.momentum": 17.379864057925793, "momentum.trend_regime": 47.3119451578841, "wyckoff.confirmation": -9.284179875236843, "wyckoff.range_structure": -89.65274111210252, "wyckoff.spring_upthrust": -75.0, "wyckoff.volume_behavior": -100.0}, "symbol": "NYSE:COR", "ticker": "COR"}};
+    const THEME = "dark";
+    const dark = THEME === "dark";
+    const palette = {
+      bg: "rgba(0,0,0,0)", text: dark ? "#e6e6e6" : "#1a1a1a", grid: dark ? "#ffffff14" : "#0000000d",
+      up: "#26a69a", down: "#ef5350", range: dark ? "#ffd54f" : "#b8860b", marker: "#5aa9ff",
+    };
+
+    let chart = null, candleSeries = null, volSeries = null, priceLines = [];
+
+    function ensureChart() {
+      if (chart) return;
+      const el = document.getElementById("chart");
+      chart = LightweightCharts.createChart(el, {
+        layout: { background: { color: palette.bg }, textColor: palette.text },
+        grid: { vertLines: { color: palette.grid }, horzLines: { color: palette.grid } },
+        rightPriceScale: { borderColor: palette.grid },
+        timeScale: { borderColor: palette.grid },
+        autoSize: true,
+      });
+      candleSeries = chart.addCandlestickSeries({
+        upColor: palette.up, downColor: palette.down,
+        wickUpColor: palette.up, wickDownColor: palette.down, borderVisible: false,
+      });
+      volSeries = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "vol" });
+      chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+    }
+
+    function chartVisible() {
+      // The chart is hidden on mobile via CSS; skip chart work (and avoid creating a
+      // zero-size chart) when the container isn't displayed.
+      return getComputedStyle(document.getElementById("chart")).display !== "none";
+    }
+
+    function drawChart(c) {
+      ensureChart();
+      candleSeries.setData(c.chart.candles);
+      volSeries.setData(c.chart.volume.map((b) => ({
+        time: b.time, value: b.value, color: (b.up ? palette.up : palette.down) + "80",
+      })));
+
+      // Annotations: range band (Creek/ICE) + Wyckoff event markers.
+      // Clear the previous ticker's lines first — setData doesn't remove price lines.
+      priceLines.forEach((pl) => candleSeries.removePriceLine(pl));
+      priceLines = [];
+      if (c.chart.range_high != null)
+        priceLines.push(candleSeries.createPriceLine({ price: c.chart.range_high, color: palette.range, lineStyle: 2, title: "range high (Creek)" }));
+      if (c.chart.range_low != null)
+        priceLines.push(candleSeries.createPriceLine({ price: c.chart.range_low, color: palette.range, lineStyle: 2, title: "range low (ICE)" }));
+      // Suggested trade plan: entry/stop/target as solid lines (range band is dashed above).
+      if (c.plan) {
+        priceLines.push(candleSeries.createPriceLine({ price: c.plan.entry, color: palette.marker, lineStyle: 0, title: "entry" }));
+        priceLines.push(candleSeries.createPriceLine({ price: c.plan.stop, color: palette.down, lineStyle: 0, title: "stop" }));
+        priceLines.push(candleSeries.createPriceLine({ price: c.plan.target, color: palette.up, lineStyle: 0, title: "target" }));
+      }
+      // Map each Wyckoff event type to its glyph. Spring/UTAD = Phase-C shake (arrow);
+      // SC/BC = the climax that stopped the prior trend (circle).
+      const MARKER_STYLE = {
+        spring:         { position: "belowBar", shape: "arrowUp",   text: "Spring", color: palette.marker },
+        upthrust:       { position: "aboveBar", shape: "arrowDown", text: "UTAD",   color: palette.marker },
+        selling_climax: { position: "belowBar", shape: "circle",    text: "SC",     color: palette.up },
+        buying_climax:  { position: "aboveBar", shape: "circle",    text: "BC",     color: palette.down },
+      };
+      const markers = (c.chart.markers || [])
+        .filter((m) => MARKER_STYLE[m.type])
+        .map((m) => ({ time: m.time, ...MARKER_STYLE[m.type] }))
+        .sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));  // setMarkers needs ascending time
+      candleSeries.setMarkers(markers);
+      chart.timeScale().fitContent();
+    }
+
+    function render(ticker) {
+      const c = DATA[ticker];
+      if (!c) return;
+      // Chart is hidden on mobile (CSS) — skip drawing it there; everything below still renders.
+      if (chartVisible()) drawChart(c);
+
+      // Header / details.
+      document.getElementById("p-ticker").textContent = c.ticker;
+      const dir = document.getElementById("p-dir");
+      dir.textContent = c.direction; dir.className = "dir " + c.direction;
+      document.getElementById("p-score").textContent = c.score.toFixed(0) + "/100";
+      document.getElementById("p-subscores").innerHTML =
+        Object.entries(c.sub_scores).map(([k, v]) => `<span>${k}: ${v >= 0 ? "+" : ""}${v.toFixed(0)}</span>`).join("");
+      document.getElementById("p-reasons").innerHTML = (c.reasons || []).map((r) => `<li>${r}</li>`).join("");
+
+      // Episode history (app-generated text → textContent is safe). Hidden for first-time flags.
+      const hist = document.getElementById("p-history");
+      if (c.episode_history) { hist.hidden = false; hist.textContent = "↻ " + c.episode_history; }
+      else { hist.hidden = true; }
+
+      // Suggested trade plan (precomputed, display-only — these values are app-generated
+      // numbers + our own management strings, so innerHTML is safe here; never auto-traded).
+      const planEl = document.getElementById("p-plan");
+      if (c.plan) {
+        const p = c.plan;
+        planEl.hidden = false;
+        planEl.innerHTML =
+          `<div class="plan-head">Suggested plan <span class="rr">R:R ${p.reward_risk.toFixed(2)}</span></div>` +
+          `<div class="plan-levels">` +
+            `<span>Entry <b>${p.entry}</b></span>` +
+            `<span>Stop <b>${p.stop}</b></span>` +
+            `<span>Target <b>${p.target}</b></span>` +
+            `<span>Size <b>${p.size_shares}</b> sh</span>` +
+            `<span>Risk <b>$${p.risk_amount}</b></span>` +
+          `</div>` +
+          `<ul class="plan-manage">` + (p.management || []).map((m) => `<li>${m}</li>`).join("") + `</ul>` +
+          `<div class="plan-note">Suggested levels for human review — never auto-traded.</div>`;
+      } else {
+        planEl.hidden = true;
+      }
+
+      // Agent review (precomputed). Use textContent for the model output — it's LLM-generated
+      // and this page is public, so never inject it as HTML.
+      const rev = document.getElementById("p-review");
+      rev.innerHTML = "";
+      if (c.review && c.review.text) {
+        rev.hidden = false;
+        const v = c.review.verdict || "n/a";
+        const badge = document.createElement("span");
+        badge.className = "verdict " + v;
+        badge.textContent = "AI due-diligence: " + v;
+        const body = document.createElement("div");
+        body.className = "review-text";
+        body.textContent = c.review.text;
+        rev.appendChild(badge); rev.appendChild(body);
+        if (c.review.model) {
+          const meta = document.createElement("div");
+          meta.className = "review-meta";
+          meta.textContent = "model: " + c.review.model + " · analyst notes for human review, not advice";
+          rev.appendChild(meta);
+        }
+      } else {
+        rev.hidden = true;
+      }
+
+      const link = document.getElementById("p-tvlink");
+      link.href = "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(c.symbol || c.ticker);
+      link.textContent = "Open " + (c.symbol || c.ticker) + " in TradingView ↗";
+
+      document.querySelectorAll(".row").forEach((r) => r.classList.toggle("active", r.dataset.ticker === ticker));
+    }
+
+    document.querySelectorAll(".row").forEach((r) => r.addEventListener("click", () => render(r.dataset.ticker)));
+
+    // Client-side filter + sort of the candidate list (all data is already in the page; no
+    // backend). Re-orders the SAME row elements, so their click handlers survive.
+    const qInput = document.getElementById("q");
+    const sortSel = document.getElementById("sort");
+    function applyView() {
+      const term = qInput.value.trim().toUpperCase();
+      const mode = sortSel.value;
+      [["rows-acc", "count-acc", "nomatch-acc"], ["rows-dist", "count-dist", "nomatch-dist"]].forEach(
+        ([rowsId, countId, noMatchId]) => {
+          const box = document.getElementById(rowsId);
+          if (!box) return;
+          const rows = Array.from(box.children);
+          let visible = 0;
+          rows.forEach((r) => {
+            const show = !term || r.dataset.ticker.includes(term);
+            r.style.display = show ? "" : "none";
+            if (show) visible++;
+          });
+          rows.sort((a, b) => {
+            if (mode === "ticker") return a.dataset.ticker < b.dataset.ticker ? -1 : 1;
+            const sa = parseFloat(a.dataset.score), sb = parseFloat(b.dataset.score);
+            return mode === "score-asc" ? sa - sb : sb - sa;
+          });
+          rows.forEach((r) => box.appendChild(r));  // re-append in sorted order
+          const count = document.getElementById(countId);
+          if (count) count.textContent = term ? `${visible}/${rows.length}` : `${rows.length}`;
+          const noMatch = document.getElementById(noMatchId);
+          if (noMatch) noMatch.hidden = !(rows.length > 0 && visible === 0);
+        }
+      );
+    }
+    if (qInput && sortSel) {
+      qInput.addEventListener("input", applyView);
+      sortSel.addEventListener("change", applyView);
+    }
+
+    // Fullscreen toggle for the chart (autoSize resizes it via its ResizeObserver).
+    document.getElementById("fs-btn").addEventListener("click", () => {
+      const el = document.getElementById("chart");
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (el.requestFullscreen) el.requestFullscreen();
+    });
+
+    // Select the top candidate on load (accumulation first, then distribution).
+    const first = document.querySelector(".row");
+    if (first) { render(first.dataset.ticker); }
+    else { document.getElementById("chart").hidden = true; document.getElementById("p-empty").hidden = false; }
+  </script>
+</body>
+</html>

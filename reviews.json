@@ -184,5 +184,11 @@
     "verdict": "mixed",
     "model": "claude-haiku-4-5-20251001",
     "date": "2026-12-11"
+  },
+  "daily:COR": {
+    "text": "Verdict: **skeptical**\n\nThe flag rests heavily on a narrow upthrust rejection (false break above 365.51 on 12/14, followed by sharp reversal), but the subsequent price action undermines conviction in distribution. After the rejection wick, price has retraced only modestly (~1.6% from high) and recently rallied back to 363.28\u2014near the highs\u2014without genuine selling commitment. The wide spread of conflicting sub-scores (range_structure and volume_behavior strongly negative for distribution; trend_regime and momentum positive) signals internal contradiction. Most critically: **no prior episode history means no pattern memory**, and volume behavior flagged as \"low volume at resistance\" is a weak distributional signature when unaccompanied by climactic selling or persistent weakness.\n\n**Concerns:**\n- **Weak follow-through on rejection:** A true upthrust (Wyckoff) should trigger determined selling into the resistance zone; instead, price stalled briefly then re-approached highs. This looks more like normal consolidation noise than institutional distribution.\n- **Positive trend regime / momentum scores conflict sharply with distribution thesis** \u2014 the +47 trend_regime and +17 momentum suggest lingering upside structure, not breakdown. Scoring inconsistency raises flag accuracy questions.\n- **Volume signature unspecified:** \"Low volume\" is noted but no comparison to recent average or climactic bar provided; without quantitative contrast, it's a weak distribution marker in isolation. Upthrust + low volume alone is not Wyckoff distribution without prior supply evidence.\n\n**Recommendation for reviewer:** Hold pending either (1) a fresh rejection with **climactic volume spike** into the 365+ zone, or (2) a weekly-chart confirmation of supply. Current setup is premature.",
+    "verdict": "skeptical",
+    "model": "claude-haiku-4-5-20251001",
+    "date": "2026-12-26"
   }
 }
